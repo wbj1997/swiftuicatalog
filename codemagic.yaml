@@ -77,5 +77,6 @@ workflows:
           echo "=== Package created ==="
           ls -lh build/SwiftUICatalog-simulator.zip
 
-    artifacts:
-      - build/SwiftUICatalog-simulator.zip
+artifacts:
+  - build/Build/Products/Debug-iphonesimulator/SwiftUICatalog.app
+  - build/SwiftUICatalog-simulator.zip
