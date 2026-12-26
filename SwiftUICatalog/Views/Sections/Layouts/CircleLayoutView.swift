@@ -30,9 +30,7 @@ struct CircleLayoutView: View {
                         .font(.largeTitle)
                 }
                 .padding(8)
-                .background(
-                    .lightYellow
-                )
+                .background(Color.lightYellow)
                 .cornerRadius(8)
             }
             .padding()

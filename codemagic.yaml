@@ -6,16 +6,23 @@ workflows:
     max_build_duration: 60
 
     environment:
-      xcode: latest
+      xcode: "27.2"
 
     scripts:
       - name: Install Metal Toolchain
         script: |
-          xcodebuild -downloadComponent MetalToolchain
+          set -e
+          xcodebuild -version
+          if ! xcrun --sdk iphonesimulator metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun --sdk iphonesimulator metal --version
+          fi
 
       - name: Install XcodeGen
         script: |
-          brew install xcodegen
+          set -e
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen --version
 
       - name: Generate Xcode project
         script: |
@@ -33,5 +40,19 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Verify and package simulator app
+        script: |
+          set -e
+          app="build/Build/Products/Debug-iphonesimulator/SwiftUICatalog.app"
+          plutil -lint "$app/Info.plist"
+          test -x "$app/SwiftUICatalog"
+          for resource in Assets.car default.metallib landmarkData.json; do
+            if [ ! -s "$app/$resource" ]; then
+              echo "Missing or empty app resource: $resource" >&2
+              exit 1
+            fi
+          done
+          ditto -c -k --keepParent "$app" build/SwiftUICatalog-simulator.zip
+
     artifacts:
-      - build/Build/Products/Debug-iphonesimulator/*.app
+      - build/SwiftUICatalog-simulator.zip
