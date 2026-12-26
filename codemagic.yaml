@@ -8,10 +8,14 @@ workflows:
     environment:
       xcode: latest
 
-    scripts:
-      - name: Install XcodeGen
-        script: |
-          brew install xcodegen
+scripts:
+  - name: Install Metal Toolchain
+    script: |
+      xcodebuild -downloadComponent MetalToolchain
+
+  - name: Install XcodeGen
+    script: |
+      brew install xcodegen
 
       - name: Generate Xcode project
         script: |
