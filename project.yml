@@ -1,0 +1,29 @@
+name: SwiftUICatalog
+
+options:
+  bundleIdPrefix: com.wbj1997
+
+targets:
+  SwiftUICatalog:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+
+    sources:
+      - path: SwiftUICatalog
+
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wbj1997.swiftuicatalog
+        PRODUCT_NAME: SwiftUICatalog
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
+
+schemes:
+  SwiftUICatalog:
+    build:
+      targets:
+        SwiftUICatalog: all
