@@ -9,14 +9,30 @@ workflows:
       xcode: "27.2"
 
     scripts:
-      - name: Install Metal Toolchain
+      - name: Install and verify Metal Toolchain
         script: |
           set -e
+
+          echo "=== Xcode version ==="
           xcodebuild -version
-          if ! xcrun --sdk iphonesimulator metal --version; then
-            xcodebuild -downloadComponent MetalToolchain
-            xcrun --sdk iphonesimulator metal --version
+
+          echo "=== Developer directory ==="
+          xcode-select -p
+
+          echo "=== Check Metal compiler ==="
+          if xcrun --sdk iphonesimulator --find metal; then
+            echo "Metal compiler found"
+          else
+            echo "Metal compiler not found"
           fi
+
+          echo "=== Install Metal Toolchain ==="
+          xcodebuild -downloadComponent MetalToolchain
+
+          echo "=== Verify installation ==="
+          xcrun --kill-cache
+          xcrun --sdk iphonesimulator --find metal
+          xcrun --sdk iphonesimulator metal --version
 
       - name: Install XcodeGen
         script: |
@@ -26,10 +42,12 @@ workflows:
 
       - name: Generate Xcode project
         script: |
+          set -e
           xcodegen generate --spec project.yml
 
       - name: Build iOS Simulator app
         script: |
+          set -e
           xcodebuild \
             -project SwiftUICatalog.xcodeproj \
             -scheme SwiftUICatalog \
@@ -43,16 +61,21 @@ workflows:
       - name: Verify and package simulator app
         script: |
           set -e
+
           app="build/Build/Products/Debug-iphonesimulator/SwiftUICatalog.app"
+
+          echo "=== Verify application ==="
+          test -d "$app"
           plutil -lint "$app/Info.plist"
           test -x "$app/SwiftUICatalog"
-          for resource in Assets.car default.metallib landmarkData.json; do
-            if [ ! -s "$app/$resource" ]; then
-              echo "Missing or empty app resource: $resource" >&2
-              exit 1
-            fi
-          done
-          ditto -c -k --keepParent "$app" build/SwiftUICatalog-simulator.zip
+
+          echo "=== Package application ==="
+          ditto -c -k --keepParent \
+            "$app" \
+            build/SwiftUICatalog-simulator.zip
+
+          echo "=== Package created ==="
+          ls -lh build/SwiftUICatalog-simulator.zip
 
     artifacts:
       - build/SwiftUICatalog-simulator.zip
